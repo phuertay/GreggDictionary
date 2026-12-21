@@ -193,24 +193,22 @@ img:not(:first-child) {
     color: #888;
 }
 
-@media (prefers-color-scheme: dark) {
-    body {
+html[data-theme="dark"] body {
         background-color: black;
         color: lightgray;
     }
-    img {
+    html[data-theme="dark"] img {
         filter: invert(100%);
     }
-    textarea, input[type="submit"] {
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] input[type="submit"] {
         background-color: #333; /* Dark background */
         color: white; /* Light text */
         border: 1px solid #555;
     }
-
-    .generated {
+    html[data-theme="dark"] .generated {
          column-rule: 2px solid lightgray;
     }
-}
 
 /* Add conntainer Style to display title above outline */
 .image-container {
@@ -501,6 +499,8 @@ function processInput() {
         newTab.focus();
     }
 </script>
+    <script src="../!theme.js"></script>
+    <link rel="stylesheet" href="../!theme.css">
 </head>
 <body>
     <h1>Convert Text to Gregg Diamond Jubliee Shorthand</h1>

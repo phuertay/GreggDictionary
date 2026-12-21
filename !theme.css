@@ -1,0 +1,66 @@
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+    background-color: #121212 !important;
+    color: #ececec !important;
+}
+
+html[data-theme="dark"] a {
+    color: #8cb4ff !important;
+}
+
+html[data-theme="dark"] img[data-theme-invert] {
+    filter: invert(100%);
+}
+
+html[data-theme="dark"] img:not([data-theme-invert]) {
+    background-color: #f3f3f3;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+    background-color: #1e1e1e !important;
+    color: #f2f2f2 !important;
+    border-color: #666 !important;
+}
+
+#theme_switcher {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin: 8px 12px;
+    padding: 6px 8px;
+    border: 1px solid #888;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #222222;
+    font: 13px Arial, sans-serif;
+}
+
+#theme_switcher label {
+    margin: 0;
+}
+
+#theme_switcher select {
+    font: inherit;
+    padding: 2px 4px;
+}
+
+html[data-theme="dark"] #theme_switcher {
+    background: #1e1e1e;
+    color: #f2f2f2;
+    border-color: #666;
+}
+
+html[data-theme="dark"] #theme_switcher select {
+    background: #2a2a2a;
+    color: #f2f2f2;
+}
