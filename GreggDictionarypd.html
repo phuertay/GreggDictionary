@@ -239,7 +239,13 @@ It includes a search interface with various buttons that trigger different searc
 				align-items: center;
 			}
 
-			html[data-theme="dark"] #record img[src*="Dictionary/"] {
+			#book_page {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			html[data-theme="dark"] #book_page img {
 				filter: invert(1);
 				background-color: transparent;
 				outline: 1px solid #3a3a3a;
@@ -700,6 +706,26 @@ function getTrimmedTxt1() {
 	return word;
 }
 
+function show_record(path) {
+	var holder = document.createElement('div');
+	holder.innerHTML = path;
+	var word_html = '';
+	var book_html = '';
+	Array.prototype.forEach.call(holder.childNodes, function (node) {
+		var is_book_image = node.nodeType === 1 && node.tagName === 'IMG' && (node.getAttribute('src') || '').indexOf('Dictionary/') !== -1;
+		var is_missing_page = node.nodeType === 1 && node.tagName === 'P' && /Dictionary Page not available/i.test(node.textContent || '');
+		if (is_book_image || is_missing_page) {
+			book_html += node.outerHTML;
+		} else if (node.nodeType === 1) {
+			word_html += node.outerHTML;
+		} else if (node.textContent) {
+			word_html += node.textContent;
+		}
+	});
+	document.getElementById('record').innerHTML = word_html;
+	document.getElementById('book_page').innerHTML = book_html;
+}
+
 function refreshDjsWord(cntAdj) {
 	setLastButton('refreshDjsWord')
 	pageCntAdj(cntAdj, djsWord);
@@ -711,7 +737,7 @@ function refreshDjsWord(cntAdj) {
 	var path = buildWordImg(word)
 	path += '<img src="djsDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 
 function refreshDjsName(cntAdj) {
@@ -725,7 +751,7 @@ function refreshDjsName(cntAdj) {
 	var path = buildWordImg(word)
 	path += '<img src="djsDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 
 function refreshDjsPhrase(cntAdj) {
@@ -739,7 +765,7 @@ function refreshDjsPhrase(cntAdj) {
 	var path = buildWordImg(word)
 	path += '<img src="djsDictionary/';
 	path = path.concat('djsPhrase ','(',wordNum,')', '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 
 
@@ -754,7 +780,7 @@ function refreshS90Word(cntAdj) {
 	var wordId = findIdx(word,s90Word);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshS90Phrase(cntAdj) {
 	setLastButton('refreshS90Phrase');
@@ -766,7 +792,7 @@ function refreshS90Phrase(cntAdj) {
 	var wordId = findIdx(word,s90Phrase);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
  
 function refreshS90Women(cntAdj) {
@@ -779,7 +805,7 @@ function refreshS90Women(cntAdj) {
 	var wordId = findIdx(word,s90Women);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshS90Men(cntAdj) {
 	setLastButton('refreshS90Men');
@@ -791,7 +817,7 @@ function refreshS90Men(cntAdj) {
 	var wordId = findIdx(word,s90Men);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshS90Sur(cntAdj) {
 	setLastButton('refreshS90Sur');
@@ -803,7 +829,7 @@ function refreshS90Sur(cntAdj) {
 	var wordId = findIdx(word,s90Sur);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshS90USName(cntAdj) {
 	setLastButton('refreshS90USName');
@@ -816,7 +842,7 @@ function refreshS90USName(cntAdj) {
 	var wordId = findIdx(word,s90USName);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshS90GeoName(cntAdj) {
 	setLastButton('refreshS90GeoName');
@@ -828,7 +854,7 @@ function refreshS90GeoName(cntAdj) {
 	var wordId = findIdx(word,s90GeoName);
 	var path = '<img src="s90Dictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenWord(cntAdj) {
 	setLastButton('refreshCenWord');
@@ -840,7 +866,7 @@ function refreshCenWord(cntAdj) {
 	var wordId = findIdx(word,cenWord);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenBrief(cntAdj) {
 	setLastButton('refreshCenBrief');
@@ -852,7 +878,7 @@ function refreshCenBrief(cntAdj) {
 	var wordId = findIdx(word,cenBrief);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 
 function refreshCenPhrase(cntAdj) {
@@ -865,7 +891,7 @@ function refreshCenPhrase(cntAdj) {
 	var wordId = findIdx(word,cenPhrase);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
  
 function refreshCenWomen(cntAdj) {
@@ -878,7 +904,7 @@ function refreshCenWomen(cntAdj) {
 	var wordId = findIdx(word,cenWomen);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenMen(cntAdj) {
 	setLastButton('refreshCenMen');
@@ -890,7 +916,7 @@ function refreshCenMen(cntAdj) {
 	var wordId = findIdx(word,cenMen);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenSur(cntAdj) {
 	setLastButton('refreshCenSur');
@@ -902,7 +928,7 @@ function refreshCenSur(cntAdj) {
 	var wordId = findIdx(word,cenSur);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenUSName(cntAdj) {
 	setLastButton('refreshCenUSName');
@@ -915,7 +941,7 @@ function refreshCenUSName(cntAdj) {
 	var wordId = findIdx(word,cenUSName);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshCenGeoName(cntAdj) {
 	setLastButton('refreshCenGeoName');
@@ -927,7 +953,7 @@ function refreshCenGeoName(cntAdj) {
 	var wordId = findIdx(word,cenGeoName);
 	var path = '<img src="cenDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshNotWord(cntAdj) {
 	setLastButton('refreshNotWord');
@@ -940,7 +966,7 @@ function refreshNotWord(cntAdj) {
 	var path = '<img src="notWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="notDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshSimWord(cntAdj) {
 	setLastButton('refreshSimWord');
@@ -953,7 +979,7 @@ function refreshSimWord(cntAdj) {
 	var path = '<img src="simWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="simDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshSimName(cntAdj) {
 	setLastButton('refreshSimName');
@@ -966,7 +992,7 @@ function refreshSimName(cntAdj) {
 	var path = '<img src="simWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="simDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshSimPhrase(cntAdj) {
 	setLastButton('refreshSimPhrase');
@@ -979,7 +1005,7 @@ function refreshSimPhrase(cntAdj) {
 	var path = '<img src="simWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="simDictionary/simPhrases/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshAnnPhrase(cntAdj) {
 	setLastButton('refreshAnnPhrase');
@@ -992,7 +1018,7 @@ function refreshAnnPhrase(cntAdj) {
 	var path = '<img src="annWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="annDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshPrePhrase(cntAdj) {
 	setLastButton('refreshPrePhrase');
@@ -1005,7 +1031,7 @@ function refreshPrePhrase(cntAdj) {
 	var path = '<img src="preWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="preDictionary/prePhrases/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 function refreshPreWord(cntAdj) {
 	setLastButton('refreshPreWord');
@@ -1018,7 +1044,7 @@ function refreshPreWord(cntAdj) {
 	var path = '<img src="preWords/' + word + '.png" title="' + word + '" alt="' + word + '" onerror="this.outerHTML=\'<span>Outline not available</span>\'"><br>';
 	path += '<img src="preDictionary/';
 	path = path.concat(wordId, '.png" style="width:60%">');
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 async function refreshAnnWord(cntAdj) {
 	setLastButton('refreshAnnWord');
@@ -1096,7 +1122,7 @@ async function refreshAnnWord(cntAdj) {
 		}
 		document.getElementById("suggest").style.display="block";		
 	}
-	document.getElementById('record').innerHTML = path;
+	show_record(path);
 }
 
 
@@ -1415,6 +1441,7 @@ async function getPageByNumber(pageNumber) { //returns the page object for a giv
 				</figure>
 				</div>
 		<!-- End Suggestions -->
+				<div id="book_page"></div>
 				<div id="about"></div>
 
 		<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f3ae1b6850f47ac95ad01240d8f680d"}'></script><!-- End Cloudflare Web Analytics -->
