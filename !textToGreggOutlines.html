@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Modification of Pavel Krevanek's translator.html -->
 <!--
+//V2026.1221 punctuation labels, spacing, contraction expansion, and the -ing dot
 //V2026.1221 punctuation labels, spacing, and contraction expansion
 //V2026.0204@3:30pm ctl Enert instead of alt-g to Generate Gregg
 //V2025.0827@1:56pm use include !shared-links.html
@@ -278,6 +279,11 @@ input[type="submit"] {
     margin-right: 0;
 }
 
+.ing-dot img {
+    margin-left: 0.06em;
+    margin-right: 0.18em;
+}
+
 #version {
     position: absolute;
     top: 10px;
@@ -450,6 +456,9 @@ const punctuation_labels = {
 };
 
 function outline_label(entry) {
+    if (entry === "!ing") {
+        return "-ing";
+    }
     return punctuation_labels[entry] || entry;
 }
 
@@ -459,6 +468,9 @@ function writeImage(entry) {
     container.classList.add('image-container');
     if (punctuation_labels[entry]) {
         container.classList.add('punctuation-mark');
+    }
+    if (entry === "!ing") {
+        container.classList.add('ing-dot');
     }
 
     let title = document.createElement('div');
@@ -635,6 +647,48 @@ function expand_contraction(word, dict_lc, dict2_lc) {
     return candidates[0];
 }
 
+const ing_dot_exceptions = new Set(["being", "evening", "morning", "during"]);
+
+function ing_base_candidates(word) {
+    if (!word.endsWith("ing") || word.length < 5 || ing_dot_exceptions.has(word)) {
+        return [];
+    }
+    const stem = word.slice(0, -3);
+    const candidates = [stem];
+    const last = stem[stem.length - 1];
+    if (stem.length > 2 && stem[stem.length - 2] === last && !"aeiou".includes(last)) {
+        candidates.push(stem.slice(0, -1));
+    }
+    candidates.push(stem + "e");
+    if (stem.endsWith("y") && stem.length > 2) {
+        candidates.push(stem.slice(0, -1) + "ie");
+    }
+    return candidates;
+}
+
+function find_ing_base(word, dict_lc, dict2_lc) {
+    const candidates = ing_base_candidates(word);
+    for (const candidate of candidates) {
+        if (candidate && dictionary_knows(candidate, dict_lc, dict2_lc)) {
+            return candidate;
+        }
+    }
+    return null;
+}
+
+function write_dictionary_outline(entry, dict_lc, dict2_lc) {
+    const dict_index = dict_lc.findIndex(word => word === entry);
+    if (dict_index >= 0) {
+        writeImage(dict[dict_index]);
+        return;
+    }
+    const dict2_array = getDict2Array();
+    const dict2_index = dict2_lc.findIndex(word => word === entry);
+    if (dict2_index >= 0 && dict2_array) {
+        writeImage2(dict2_array[dict2_index]);
+    }
+}
+
 function processInput() {
     const startTime = performance.now();
     // The selected version's dictionary array is loaded before the page's load event.
@@ -737,11 +791,16 @@ function processInput() {
                         const replacement = expanded.split(/([^a-zA-Z']+)/).filter(token => token !== "");
                         inputWords.splice(i, 1, ...replacement);
                         i -= 1;
+                    } else {
+                    const ing_base = find_ing_base(pattern, dict_lc, dict2_lc);
+                    if (ing_base) {
+                        write_dictionary_outline(ing_base, dict_lc, dict2_lc);
+                        writeImage("!ing");
                     } else {     //beg check for suffixes 
                     let base = pattern; let suffix = "";
                     for (let i = 0; i < allowedSuffixes.length; i++) {
                         let currentSuffix = allowedSuffixes[i];
-                        if (pattern.endsWith(currentSuffix)) {
+                        if (pattern.endsWith(currentSuffix) && !(currentSuffix === "ing" && ing_dot_exceptions.has(pattern))) {
                             let testbase = pattern.slice(0, -currentSuffix.length);
                             let testsuffix = currentSuffix;
                             if (dict_lc.includes(testbase)) {
@@ -762,6 +821,7 @@ function processInput() {
                     writeText(orig_pattern);
                     } 
                     } //end check for suffixes
+                    }
                 }
             } //end check dict array for match    
         } //end handle word
