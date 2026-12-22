@@ -239,6 +239,12 @@ It includes a search interface with various buttons that trigger different searc
 				align-items: center;
 			}
 
+			html[data-theme="dark"] #record img[src*="Dictionary/"] {
+				filter: invert(1);
+				background-color: transparent;
+				outline: 1px solid #3a3a3a;
+			}
+
 			#suggest input {
 				font-size: 1.0em;
 				background-color: #EEE;
