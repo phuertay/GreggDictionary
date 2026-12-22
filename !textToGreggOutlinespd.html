@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Modification of Pavel Krevanek's translator.html -->
 <!--
+//V2026.1221 punctuation labels, spacing, contraction expansion, and the -ing dot
 //V2026.1221 punctuation labels, spacing, and contraction expansion
 //V2026.0204@3:30pm ctl Enert instead of alt-g to Generate Gregg
 //V2025.0827@1:56pm use include !shared-links.html
@@ -126,7 +127,7 @@
                 nextUrl.searchParams.set('gsd', versionSelect.value);
                 window.location.assign(nextUrl);
             });
-            document.getElementById('version').textContent = 'V2026.1221 punctuation and contractions';
+            document.getElementById('version').textContent = 'V2026.1221 punctuation, contractions, and -ing';
             if (public_domain_only === 'pd') {
                 document.getElementById('version').innerHTML += "<br><i>items in the public domain.</i>";
             }
@@ -276,6 +277,11 @@ input[type="submit"] {
     display: inline-block;
     margin-left: 0;
     margin-right: 0;
+}
+
+.ing-dot img {
+    margin-left: 0.06em;
+    margin-right: 0.18em;
 }
 
 #version {
@@ -450,6 +456,9 @@ const punctuation_labels = {
 };
 
 function outline_label(entry) {
+    if (entry === "!ing") {
+        return "-ing";
+    }
     return punctuation_labels[entry] || entry;
 }
 
@@ -459,6 +468,9 @@ function writeImage(entry) {
     container.classList.add('image-container');
     if (punctuation_labels[entry]) {
         container.classList.add('punctuation-mark');
+    }
+    if (entry === "!ing") {
+        container.classList.add('ing-dot');
     }
 
     let title = document.createElement('div');
@@ -635,6 +647,72 @@ function expand_contraction(word, dict_lc, dict2_lc) {
     return candidates[0];
 }
 
+const ing_dot_exceptions = new Set(["being", "evening", "morning", "during"]);
+const ing_keep_stem = new Set(["doing", "clothing", "suiting", "severing", "singing"]);
+
+function ing_stem_is_doubled(stem) {
+    if (stem.length < 3) {
+        return false;
+    }
+    const last = stem[stem.length - 1];
+    return stem[stem.length - 2] === last && !"aeiou".includes(last);
+}
+
+function find_ing_base(word, dict_lc, dict2_lc) {
+    if (!word.endsWith("ing") || word.endsWith("ings") || word.length < 5 || ing_dot_exceptions.has(word)) {
+        return null;
+    }
+    const stem = word.slice(0, -3);
+    const known = (entry) => entry && dictionary_knows(entry, dict_lc, dict2_lc);
+
+    if (ing_stem_is_doubled(stem)) {
+        if (known(stem)) {
+            return stem;
+        }
+        const undoubled = stem.slice(0, -1);
+        // underling and duckling are not doubled -ing forms.
+        if (word.endsWith("ling") && !undoubled.endsWith("l")) {
+            return null;
+        }
+        return known(undoubled) ? undoubled : null;
+    }
+
+    if (stem.endsWith("e")) {
+        return known(stem) ? stem : null;
+    }
+
+    if (stem.endsWith("y") && stem.length >= 2) {
+        const ie_base = stem.slice(0, -1) + "ie";
+        if (known(ie_base)) {
+            return ie_base;
+        }
+        return known(stem) ? stem : null;
+    }
+
+    if (ing_keep_stem.has(word) && known(stem)) {
+        return stem;
+    }
+
+    const silent_e = stem + "e";
+    if (known(silent_e)) {
+        return silent_e;
+    }
+    return known(stem) ? stem : null;
+}
+
+function write_dictionary_outline(entry, dict_lc, dict2_lc) {
+    const dict_index = dict_lc.findIndex(word => word === entry);
+    if (dict_index >= 0) {
+        writeImage(dict[dict_index]);
+        return;
+    }
+    const dict2_array = getDict2Array();
+    const dict2_index = dict2_lc.findIndex(word => word === entry);
+    if (dict2_index >= 0 && dict2_array) {
+        writeImage2(dict2_array[dict2_index]);
+    }
+}
+
 function processInput() {
     const startTime = performance.now();
     // The selected version's dictionary array is loaded before the page's load event.
@@ -737,11 +815,16 @@ function processInput() {
                         const replacement = expanded.split(/([^a-zA-Z']+)/).filter(token => token !== "");
                         inputWords.splice(i, 1, ...replacement);
                         i -= 1;
+                    } else {
+                    const ing_base = find_ing_base(pattern, dict_lc, dict2_lc);
+                    if (ing_base) {
+                        write_dictionary_outline(ing_base, dict_lc, dict2_lc);
+                        writeImage("!ing");
                     } else {     //beg check for suffixes 
                     let base = pattern; let suffix = "";
                     for (let i = 0; i < allowedSuffixes.length; i++) {
                         let currentSuffix = allowedSuffixes[i];
-                        if (pattern.endsWith(currentSuffix)) {
+                        if (pattern.endsWith(currentSuffix) && !(currentSuffix === "ing" && (ing_dot_exceptions.has(pattern) || pattern.endsWith("ings")))) {
                             let testbase = pattern.slice(0, -currentSuffix.length);
                             let testsuffix = currentSuffix;
                             if (dict_lc.includes(testbase)) {
@@ -762,6 +845,7 @@ function processInput() {
                     writeText(orig_pattern);
                     } 
                     } //end check for suffixes
+                    }
                 }
             } //end check dict array for match    
         } //end handle word
@@ -781,13 +865,12 @@ function processInput() {
 } //end processInput
 // Function to open or focus a tab to other tools
     function openOrFocusTab(url, target) {
-        var newTab = window.open('', target);
-        if (newTab.location.href === "about:blank") {
-            newTab.location.href = url;
+        var newTab = window.open(url, target);
+        if (newTab) {
+            newTab.focus();
         } else {
-            //do nothing, the tab is already open
+            window.location.href = url;
         }
-        newTab.focus();
     }
 </script>
     <script src="!theme.js"></script>
@@ -820,6 +903,22 @@ function processInput() {
 		.then(r => (r.ok ? r.text() : Promise.reject(r)))
 		.then(html => {
 			hostEl.innerHTML = html.replace(/~\//g, './');
+			hostEl.querySelectorAll('a[onclick*="openOrFocusTab"]').forEach(link => {
+				const onclick = link.getAttribute('onclick') || '';
+				const with_pd = onclick.match(/openOrFocusTab\('([^']*)'\s*\+\s*public_domain_only\s*\+\s*'([^']*)'/);
+				const plain = onclick.match(/openOrFocusTab\('([^']+)'/);
+				const target = onclick.match(/,\s*'([^']+)'/);
+				if (with_pd) {
+					link.href = with_pd[1] + public_domain_only + with_pd[2];
+				} else if (plain) {
+					link.href = plain[1];
+				}
+				link.removeAttribute('onclick');
+				link.addEventListener('click', event => {
+					event.preventDefault();
+					openOrFocusTab(link.href, target ? target[1] : '_blank');
+				});
+			});
 		})
 		.catch(err => {
 			console.error('Failed to load shared links:', err);
