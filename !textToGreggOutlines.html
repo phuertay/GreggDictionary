@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Modification of Pavel Krevanek's translator.html -->
 <!--
+//V2026.1221 drawn missing outlines, link font, punctuation, contractions, and the -ing dot
 //V2026.1221 punctuation labels, spacing, contraction expansion, and the -ing dot
 //V2026.1221 punctuation labels, spacing, and contraction expansion
 //V2026.0204@3:30pm ctl Enert instead of alt-g to Generate Gregg
@@ -127,7 +128,7 @@
                 nextUrl.searchParams.set('gsd', versionSelect.value);
                 window.location.assign(nextUrl);
             });
-            document.getElementById('version').textContent = 'V2026.1221 punctuation, contractions, and -ing';
+            document.getElementById('version').textContent = 'V2026.1221 drawn missing outlines and link font';
             if (public_domain_only === 'pd') {
                 document.getElementById('version').innerHTML += "<br><i>items in the public domain.</i>";
             }
@@ -232,7 +233,12 @@
     </script>
     <title>DJS Gregg Shorthand Translator</title>
     <link href='https://fonts.googleapis.com/css?family=Allura' rel='stylesheet'>
+    <script src="!outline_draw.js"></script>
     <style>
+@font-face {
+    font-family: "Grascii";
+    src: url("grascii/Grascii-Regular.otf") format("opentype");
+}
 :root {
     --main-padding: 1em;
     --main-font-size: 12pt;
@@ -243,6 +249,11 @@
 
 body {    
      padding: 1em;
+     font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .generated {
@@ -282,6 +293,21 @@ input[type="submit"] {
 .ing-dot img {
     margin-left: 0.06em;
     margin-right: 0.18em;
+}
+
+.drawn-outline {
+    font-family: "Grascii", sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    font-variant-ligatures: common-ligatures contextual;
+    font-feature-settings: "liga" 1, "clig" 1, "calt" 1, "curs" 1;
+    display: inline-block;
+    margin: 0 0.12em;
+    vertical-align: baseline;
+}
+
+.drawn-outline .image-title {
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 #version {
@@ -407,6 +433,14 @@ window.onload = function() {
         }
     });
     updateDict2OptionUI();
+    const drawMissing = document.getElementById("checkboxDrawMissing");
+    if (drawMissing) {
+        drawMissing.addEventListener("change", function() {
+            if (document.getElementById("inputText").value.trim() !== "") {
+                processInput();
+            }
+        });
+    }
     if (restoredInput !== null && restoredInput.trim() !== '') {
         processInput();
     }
@@ -700,6 +734,28 @@ function find_ing_base(word, dict_lc, dict2_lc) {
     return known(stem) ? stem : null;
 }
 
+function draw_missing_enabled() {
+    const checkbox = document.getElementById("checkboxDrawMissing");
+    return !!(checkbox && checkbox.checked);
+}
+
+function write_drawn_outline(word, grascii) {
+    const container = document.createElement("div");
+    container.classList.add("image-container", "drawn-outline");
+    if (document.getElementById("checkboxShowTitle").checked) {
+        const title = document.createElement("div");
+        title.classList.add("image-title");
+        title.textContent = word;
+        container.appendChild(title);
+    }
+    const outline = document.createElement("div");
+    outline.textContent = grascii;
+    outline.title = word;
+    container.appendChild(outline);
+    container.addEventListener("click", () => copyToClipboard(word));
+    resultContainer.appendChild(container);
+}
+
 function write_dictionary_outline(entry, dict_lc, dict2_lc) {
     const dict_index = dict_lc.findIndex(word => word === entry);
     if (dict_index >= 0) {
@@ -713,8 +769,11 @@ function write_dictionary_outline(entry, dict_lc, dict2_lc) {
     }
 }
 
-function processInput() {
+async function processInput() {
     const startTime = performance.now();
+    if (draw_missing_enabled()) {
+        await load_gst_map(selectedGsd);
+    }
     // The selected version's dictionary array is loaded before the page's load event.
     resultContainer.innerHTML = ''; // Clear previous results
     let dict_lc = dict.map(word => word.toLowerCase());  //create a copy of dict array in lower case
@@ -816,6 +875,12 @@ function processInput() {
                         inputWords.splice(i, 1, ...replacement);
                         i -= 1;
                     } else {
+                    const drawn = draw_missing_enabled()
+                        ? grascii_for_missing_word(pattern, selectedGsd, gst_maps[selectedGsd])
+                        : null;
+                    if (drawn) {
+                        write_drawn_outline(orig_pattern, drawn);
+                    } else {
                     const ing_base = find_ing_base(pattern, dict_lc, dict2_lc);
                     if (ing_base) {
                         write_dictionary_outline(ing_base, dict_lc, dict2_lc);
@@ -845,6 +910,7 @@ function processInput() {
                     writeText(orig_pattern);
                     } 
                     } //end check for suffixes
+                    }
                     }
                 }
             } //end check dict array for match    
@@ -933,6 +999,8 @@ function processInput() {
         <label for="checkboxUseDict2">Use customized DJS</label>       
         <input type="checkbox" id="checkboxShowTitle" checked>
         <label for="checkboxShowTitle">Show words above outline</label>
+        <input type="checkbox" id="checkboxDrawMissing">
+        <label for="checkboxDrawMissing">Draw missing outlines</label>
         <textarea id="inputText" rows="4" cols="50"></textarea><br>
         <button type="button" id="submitBtn" title="Press Ctrl + Enter to Generate Gregg"><strong>G</strong>enerate Gregg</button>
     <form>
