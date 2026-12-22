@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Modification of Pavel Krevanek's translator.html -->
 <!--
+//V2026.1221 punctuation labels, spacing, and contraction expansion
 //V2026.0204@3:30pm ctl Enert instead of alt-g to Generate Gregg
 //V2025.0827@1:56pm use include !shared-links.html
 //v2025.0705.0258pm add more allowed suffixes 
@@ -101,7 +102,7 @@
         }
         // Set the version number
         document.addEventListener('DOMContentLoaded', (event) => {
-            document.getElementById('version').textContent = 'V2026.1102 redirect search';
+            document.getElementById('version').textContent = 'V2026.1221 punctuation and contractions';
             if (public_domain_only === 'pd') {
 				document.getElementById('version').innerHTML += "<br><i>items in the public domain.</i>";
 			}	
@@ -223,8 +224,10 @@ input[type="submit"] {
     margin-bottom: 0.5em;
 }
 
-img:not(:first-child) {
-  margin-left: 0.25em; /* Adjust the margin value as needed */
+.image-container img {
+    display: inline-block;
+    margin-left: 0;
+    margin-right: 0;
 }
 
 #version {
@@ -256,13 +259,32 @@ html[data-theme="dark"] body {
 .image-container {
     display: inline-block;
     text-align: center;
-    margin: 0;
+    margin: 0 0.08em;
+    vertical-align: baseline;
 }
 
 .image-title {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
     font-family: sans-serif; /* Sans-serif font */
     font-size: 0.3em; /* Adjust font size as needed */
     margin-bottom: 5px; /* Adjust spacing as needed */
+    text-align: center;
+}
+
+.punctuation-mark {
+    min-width: 1.15em;
+    margin-left: 0.22em;
+    margin-right: 0.22em;
+    padding-left: 0.08em;
+    padding-right: 0.08em;
+}
+
+.punctuation-mark .image-title {
+    font-size: 0.48em;
+    line-height: 1.1;
+    font-weight: 600;
 }
 .input-container {
         display: flex;
@@ -331,19 +353,35 @@ function getVerticalAlign(pngFile) {
         .then(px => (-1 * parseFloat(px.trim())) + 'px')  // Prepend a '-' to the number
         .catch(() => '0px');
 }
+const punctuation_labels = {
+    "!comma": ",",
+    "!question": "?",
+    "!period": ".",
+    "!lparen": "(",
+    "!rparen": ")",
+    "!paragraph": "¶"
+};
+
+function outline_label(entry) {
+    return punctuation_labels[entry] || entry;
+}
+
 function writeImage(entry) {
     // Create a container for the image and its title
     let container = document.createElement('div');
     container.classList.add('image-container');
+    if (punctuation_labels[entry]) {
+        container.classList.add('punctuation-mark');
+    }
 
     let title = document.createElement('div');
     title.classList.add('image-title');
-    title.textContent = entry;
+    title.textContent = outline_label(entry);
 
     let img = document.createElement('img'); //beg-CreateImageTag
     img.src = imagePath + entry + '.png';
-    img.title = entry;
-    img.alt = entry;
+    img.title = outline_label(entry);
+    img.alt = outline_label(entry);
     // Add vertical align to the image based on the content of a corresponding text file
     getVerticalAlign(img.src).then(verticalAlign => {
         img.style.verticalAlign = verticalAlign;
@@ -363,15 +401,18 @@ function writeImage2(entry) {
     // Create a container for the image and its title
     let container = document.createElement('div');
     container.classList.add('image-container');
+    if (punctuation_labels[entry]) {
+        container.classList.add('punctuation-mark');
+    }
 
     let title = document.createElement('div');
     title.classList.add('image-title');
-    title.textContent = entry;
+    title.textContent = outline_label(entry);
 
     let img = document.createElement('img'); //beg-CreateImageTag
     img.src = imagePath2 + entry + '.png';
-    img.title = entry;
-    img.alt = entry;
+    img.title = outline_label(entry);
+    img.alt = outline_label(entry);
 
     // Check if the checkbox is checked before appending the title
     if (document.getElementById('checkboxShowTitle').checked) {
@@ -401,6 +442,112 @@ function writeText(text) {
     span.addEventListener("click", () => copyToClipboard(text)); // add event listener to copy to clipboard and link to GreggDictionary.html
     resultContainer.appendChild(span);
 }
+const contraction_expansions = {
+    "ain't": ["am not", "is not", "are not"],
+    "aren't": ["are not"],
+    "can't": ["cannot", "can not"],
+    "couldn't": ["could not"],
+    "didn't": ["did not"],
+    "doesn't": ["does not"],
+    "don't": ["do not"],
+    "hadn't": ["had not"],
+    "hasn't": ["has not"],
+    "haven't": ["have not"],
+    "he'd": ["he would", "he had"],
+    "he'll": ["he will"],
+    "he's": ["he is", "he has"],
+    "here's": ["here is", "here has"],
+    "how's": ["how is", "how has"],
+    "i'd": ["i would", "i had"],
+    "i'll": ["i will"],
+    "i'm": ["i am"],
+    "i've": ["i have"],
+    "isn't": ["is not"],
+    "it'd": ["it would", "it had"],
+    "it'll": ["it will"],
+    "it's": ["it is", "it has"],
+    "let's": ["let us"],
+    "mustn't": ["must not"],
+    "shan't": ["shall not"],
+    "she'd": ["she would", "she had"],
+    "she'll": ["she will"],
+    "she's": ["she is", "she has"],
+    "shouldn't": ["should not"],
+    "that'll": ["that will"],
+    "that's": ["that is", "that has"],
+    "there'd": ["there would", "there had"],
+    "there'll": ["there will"],
+    "there's": ["there is", "there has"],
+    "they'd": ["they would", "they had"],
+    "they'll": ["they will"],
+    "they're": ["they are"],
+    "they've": ["they have"],
+    "wasn't": ["was not"],
+    "we'd": ["we would", "we had"],
+    "we'll": ["we will"],
+    "we're": ["we are"],
+    "we've": ["we have"],
+    "weren't": ["were not"],
+    "what's": ["what is", "what has"],
+    "when's": ["when is", "when has"],
+    "where's": ["where is", "where has"],
+    "who's": ["who is", "who has"],
+    "won't": ["will not"],
+    "wouldn't": ["would not"],
+    "you'd": ["you would", "you had"],
+    "you'll": ["you will"],
+    "you're": ["you are"],
+    "you've": ["you have"]
+};
+
+function normalize_apostrophes(text) {
+    return text.replace(/[\u2018\u2019\u02BC\u0060]/g, "'");
+}
+
+function contraction_candidates(word) {
+    const key = normalize_apostrophes(word).toLowerCase();
+    if (contraction_expansions[key]) {
+        return contraction_expansions[key];
+    }
+    if (key.endsWith("n't") && key.length > 3) {
+        const stem = key.slice(0, -3);
+        if (stem === "wo") return ["will not"];
+        if (stem === "ca") return ["cannot", "can not"];
+        if (stem === "sha") return ["shall not"];
+        return [stem + " not"];
+    }
+    if (key.endsWith("'ll") && key.length > 3) return [key.slice(0, -3) + " will"];
+    if (key.endsWith("'re") && key.length > 3) return [key.slice(0, -3) + " are"];
+    if (key.endsWith("'ve") && key.length > 3) return [key.slice(0, -3) + " have"];
+    if (key.endsWith("'m") && key.length > 2) return [key.slice(0, -2) + " am"];
+    if (key.endsWith("'d") && key.length > 2) return [key.slice(0, -2) + " would", key.slice(0, -2) + " had"];
+    return null;
+}
+
+function dictionary_knows(entry, dict_lc, dict2_lc) {
+    if (dict2_lc.includes(entry)) return true;
+    return dict_lc.includes(entry);
+}
+
+function expansion_is_usable(expansion, dict_lc, dict2_lc) {
+    if (dictionary_knows(expansion, dict_lc, dict2_lc)) return true;
+    return expansion.split(" ").every(part => dictionary_knows(part, dict_lc, dict2_lc));
+}
+
+function expand_contraction(word, dict_lc, dict2_lc) {
+    const key = normalize_apostrophes(word).toLowerCase();
+    if (dictionary_knows(key, dict_lc, dict2_lc)) return null;
+    const candidates = contraction_candidates(key);
+    if (!candidates) return null;
+    for (const candidate of candidates) {
+        if (dictionary_knows(candidate, dict_lc, dict2_lc)) return candidate;
+    }
+    for (const candidate of candidates) {
+        if (expansion_is_usable(candidate, dict_lc, dict2_lc)) return candidate;
+    }
+    return candidates[0];
+}
+
 function processInput() {
     const startTime = performance.now();
     // dict array is defined in djsWords/!words.array.js
@@ -417,7 +564,7 @@ function processInput() {
         updateDict2OptionUI();
     }
     //Beg Logic to process input split by non-word characters
-    let inputText = document.getElementById('inputText').value;
+    let inputText = normalize_apostrophes(document.getElementById('inputText').value);
     let inputWords = inputText.split(/([^a-zA-Z']+)/);
     let i = 0; 
     while (i < inputWords.length) {
@@ -497,7 +644,14 @@ function processInput() {
                 if (is_match) { //word or phrase matched
                     let idxWord = dict_lc.findIndex(word => word === pattern); //wordcs is word from array in its original case
                     writeImage(dict[idxWord]);                        
-                } else {     //beg check for suffixes 
+                } else {
+                    const expansion_dict2_lc = isUseDict2Checked ? dict2_lc : [];
+                    const expanded = expand_contraction(pattern, dict_lc, expansion_dict2_lc);
+                    if (expanded && expanded !== pattern) {
+                        const replacement = expanded.split(/([^a-zA-Z']+)/).filter(token => token !== "");
+                        inputWords.splice(i, 1, ...replacement);
+                        i -= 1;
+                    } else {     //beg check for suffixes 
                     let base = pattern; let suffix = "";
                     for (let i = 0; i < allowedSuffixes.length; i++) {
                         let currentSuffix = allowedSuffixes[i];
@@ -521,7 +675,8 @@ function processInput() {
                     } else { // pattern not found in dictionary
                     writeText(orig_pattern);
                     } 
-                } //end check for suffixes                          
+                    } //end check for suffixes
+                }                          
             } //end check dict array for match    
         } //end handle word
         i++;
