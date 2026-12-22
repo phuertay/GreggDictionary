@@ -865,13 +865,12 @@ function processInput() {
 } //end processInput
 // Function to open or focus a tab to other tools
     function openOrFocusTab(url, target) {
-        var newTab = window.open('', target);
-        if (newTab.location.href === "about:blank") {
-            newTab.location.href = url;
+        var newTab = window.open(url, target);
+        if (newTab) {
+            newTab.focus();
         } else {
-            //do nothing, the tab is already open
+            window.location.href = url;
         }
-        newTab.focus();
     }
 </script>
     <script src="!theme.js"></script>
@@ -904,6 +903,22 @@ function processInput() {
 		.then(r => (r.ok ? r.text() : Promise.reject(r)))
 		.then(html => {
 			hostEl.innerHTML = html.replace(/~\//g, './');
+			hostEl.querySelectorAll('a[onclick*="openOrFocusTab"]').forEach(link => {
+				const onclick = link.getAttribute('onclick') || '';
+				const with_pd = onclick.match(/openOrFocusTab\('([^']*)'\s*\+\s*public_domain_only\s*\+\s*'([^']*)'/);
+				const plain = onclick.match(/openOrFocusTab\('([^']+)'/);
+				const target = onclick.match(/,\s*'([^']+)'/);
+				if (with_pd) {
+					link.href = with_pd[1] + public_domain_only + with_pd[2];
+				} else if (plain) {
+					link.href = plain[1];
+				}
+				link.removeAttribute('onclick');
+				link.addEventListener('click', event => {
+					event.preventDefault();
+					openOrFocusTab(link.href, target ? target[1] : '_blank');
+				});
+			});
 		})
 		.catch(err => {
 			console.error('Failed to load shared links:', err);
